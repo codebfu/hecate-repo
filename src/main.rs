@@ -89,6 +89,7 @@ enum InstallerType {
     Msi,
     Pkg,
     Rpm,
+    Apk,
     Raw,
 }
 
@@ -99,6 +100,7 @@ impl InstallerType {
             Self::Msi => "msi",
             Self::Pkg => "pkg",
             Self::Rpm => "rpm",
+            Self::Apk => "apk",
             Self::Raw => "raw",
         }
     }

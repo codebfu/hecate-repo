@@ -234,7 +234,7 @@ pub fn add_artifact(options: &AddOptions, key: &SigningKey) -> Result<()> {
     validate_component(&options.arch, "architecture")?;
     if !matches!(
         options.installer_type.as_str(),
-        "deb" | "msi" | "pkg" | "rpm" | "raw"
+        "deb" | "msi" | "pkg" | "rpm" | "apk" | "raw"
     ) {
         bail!("unsupported installer type: {}", options.installer_type);
     }
@@ -925,5 +925,24 @@ mod tests {
         options.os = "windows".to_owned();
         let error = add_artifact(&options, &key).unwrap_err().to_string();
         assert!(error.contains("command set differs"), "{error}");
+    }
+
+    #[test]
+    fn accepts_android_apk_for_each_arch() {
+        let (_temp, repo, manifest, key) = setup();
+        let apk = manifest.with_file_name("hecate-lampad-1.0.0-android.apk");
+        fs::write(&apk, b"apk-bytes").unwrap();
+        for arch in ["aarch64", "x86_64"] {
+            let mut options = add_options(&repo, &manifest, &apk);
+            options.os = "android".to_owned();
+            options.arch = arch.to_owned();
+            options.installer_type = "apk".to_owned();
+            add_artifact(&options, &key).unwrap();
+        }
+
+        let mut options = add_options(&repo, &manifest, &apk);
+        options.installer_type = "zip".to_owned();
+        let error = add_artifact(&options, &key).unwrap_err().to_string();
+        assert!(error.contains("unsupported installer type"), "{error}");
     }
 }
